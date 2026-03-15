@@ -6,6 +6,8 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/contacts/presentation/screens/home_screen.dart';
+import '../../features/contacts/presentation/screens/search_screen.dart';
+import '../../features/chat/presentation/screens/chat_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authControllerProvider);
@@ -15,6 +17,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final location = state.matchedLocation;
       final isAuthPage = location == '/login' || location == '/register';
+      final isProtectedPage =
+          location == '/home' ||
+          location == '/search' ||
+          location == '/splash' ||
+          location.startsWith('/chat/');
 
       if (authState.status == AuthStatus.initial ||
           authState.status == AuthStatus.loading) {
@@ -28,7 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-      if (location == '/splash' || !isAuthPage) {
+      if (isProtectedPage || !isAuthPage) {
         return '/login';
       }
 
@@ -45,6 +52,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/search',
+        builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: '/chat/:userId',
+        builder: (context, state) {
+          final userId = int.parse(state.pathParameters['userId']!);
+          final extra = state.extra as Map<String, dynamic>?;
+          final name = (extra?['name'] as String?) ?? 'Chat';
+          return ChatScreen(otherUserId: userId, otherUserName: name);
+        },
+      ),
     ],
   );
 });

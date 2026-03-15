@@ -17,8 +17,8 @@ class UserModel extends UserEntity {
       name: (json['name'] as String?) ?? '',
       email: (json['email'] as String?) ?? '',
       avatar: json['avatar'] as String?,
-      activeStatus: (json['active_status'] as bool?) ?? false,
-      darkMode: (json['dark_mode'] as bool?) ?? false,
+      activeStatus: json['active_status'] == true || json['active_status'] == 1,
+      darkMode: json['dark_mode'] == true || json['dark_mode'] == 1,
       messengerColor: json['messenger_color'] as String?,
     );
   }
